@@ -1,0 +1,112 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Environment variables (IMPORTANT - contains secrets!)
+.env
+*.env
+!.env.example
+
+# Logs
+*.log
+logs/
+music_backend/logs/
+music_uploader/logs/
+
+# Music files (too large for git)
+music_uploader/raw_music/
+music_uploader/processed_music/
+*.mp3
+*.aac
+*.wav
+*.flac
+*.m4a
+
+# Flutter
+music_flutter_app/.dart_tool/
+music_flutter_app/.flutter-plugins
+music_flutter_app/.flutter-plugins-dependencies
+music_flutter_app/.packages
+music_flutter_app/.pub-cache/
+music_flutter_app/.pub/
+music_flutter_app/build/
+music_flutter_app/.flutter-plugins-dependencies
+
+# Flutter/Dart/Pub related
+music_flutter_app/pubspec.lock
+
+# Android
+music_flutter_app/android/app/debug
+music_flutter_app/android/app/profile
+music_flutter_app/android/app/release
+music_flutter_app/android/.gradle/
+music_flutter_app/android/captures/
+music_flutter_app/android/gradlew
+music_flutter_app/android/gradlew.bat
+music_flutter_app/android/local.properties
+music_flutter_app/android/**/GeneratedPluginRegistrant.java
+music_flutter_app/android/key.properties
+*.jks
+*.keystore
+
+# iOS
+music_flutter_app/ios/Flutter/flutter_export_environment.sh
+music_flutter_app/ios/Flutter/Generated.xcconfig
+music_flutter_app/ios/Flutter/flutter_export_environment.sh
+music_flutter_app/ios/Runner/GeneratedPluginRegistrant.*
+music_flutter_app/ios/Pods/
+music_flutter_app/ios/.symlinks/
+music_flutter_app/ios/Flutter/App.framework
+music_flutter_app/ios/Flutter/Flutter.framework
+music_flutter_app/ios/Flutter/Flutter.podspec
+music_flutter_app/ios/ServiceDefinitions.json
+music_flutter_app/ios/Runner/GoogleService-Info.plist
+
+# Web
+music_flutter_app/web/flutter_service_worker.js
+music_flutter_app/web/version.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.cache
+
+# OS
+.DS_Store
+Thumbs.db
