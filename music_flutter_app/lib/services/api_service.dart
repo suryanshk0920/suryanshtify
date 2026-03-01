@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 import '../models/song.dart';
+import 'auth_service.dart';
 
 class ApiService {
   static final ApiService _instance = ApiService._internal();
@@ -58,15 +59,16 @@ class ApiService {
 
   // Get recommendations
   Future<List<Recommendation>> getRecommendations({
-    String? userId,
     int limit = 20,
   }) async {
-    final uid = userId ?? AppConfig.userId;
-    final uri = Uri.parse('${AppConfig.apiBaseUrl}${AppConfig.recommendationsEndpoint}/$uid').replace(
+    final authService = AuthService();
+    final headers = await authService.getAuthHeaders();
+    
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/recommendations').replace(
       queryParameters: {'limit': limit.toString()},
     );
 
-    final response = await _client.get(uri);
+    final response = await _client.get(uri, headers: headers);
 
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
@@ -80,13 +82,16 @@ class ApiService {
 
   // Record listen start
   Future<void> recordListenStart(String songId) async {
+    final authService = AuthService();
+    final headers = await authService.getAuthHeaders();
+    headers['Content-Type'] = 'application/json';
+    
     final uri = Uri.parse('${AppConfig.apiBaseUrl}${AppConfig.listenStartEndpoint}');
     
     await _client.post(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: headers,
       body: json.encode({
-        'user_id': AppConfig.userId,
         'song_id': songId,
         'started_at': DateTime.now().toUtc().toIso8601String(),
       }),
@@ -99,18 +104,72 @@ class ApiService {
     required int listenedSeconds,
     required bool completed,
   }) async {
+    final authService = AuthService();
+    final headers = await authService.getAuthHeaders();
+    headers['Content-Type'] = 'application/json';
+    
     final uri = Uri.parse('${AppConfig.apiBaseUrl}${AppConfig.listenCompleteEndpoint}');
     
     await _client.post(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      headers: headers,
       body: json.encode({
-        'user_id': AppConfig.userId,
         'song_id': songId,
         'listened_seconds': listenedSeconds,
         'completed': completed,
       }),
     );
+  }
+
+  // Get playlists
+  Future<Map<String, dynamic>> getPlaylists() async {
+    final authService = AuthService();
+    final headers = await authService.getAuthHeaders();
+    
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/playlists');
+    final response = await _client.get(uri, headers: headers);
+
+    if (response.statusCode == 200) {
+      return json.decode(response.body);
+    } else {
+      throw Exception('Failed to load playlists');
+    }
+  }
+
+  // Get playlist songs
+  Future<Map<String, dynamic>> getPlaylistSongs(
+    String playlistId,
+    int page,
+    int pageSize,
+  ) async {
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/playlists/$playlistId/songs').replace(
+      queryParameters: {
+        'page': page.toString(),
+        'page_size': pageSize.toString(),
+      },
+    );
+
+    final response = await _client.get(uri);
+
+    if (response.statusCode == 200) {
+      return json.decode(response.body);
+    } else {
+      throw Exception('Failed to load playlist songs');
+    }
+  }
+
+  // Delete song (admin only)
+  Future<void> deleteSong(String songId) async {
+    final authService = AuthService();
+    final headers = await authService.getAuthHeaders();
+    
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}/admin/songs/$songId');
+    final response = await _client.delete(uri, headers: headers);
+
+    if (response.statusCode != 200) {
+      final error = json.decode(response.body);
+      throw Exception(error['detail'] ?? 'Failed to delete song');
+    }
   }
 
   void dispose() {

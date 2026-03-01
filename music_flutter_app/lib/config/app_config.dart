@@ -5,13 +5,12 @@ class AppConfig {
   // API Base URL - automatically detects platform
   static String get apiBaseUrl {
     if (kIsWeb) {
-      // Web: use production backend on Render
-      // TODO: Replace with your actual Render backend URL after deployment
-      return 'https://suryanshtify-backend.onrender.com';
+      // Web: use localhost for development
+      return 'http://localhost:8000';
     } else {
-      // Mobile: use production backend on Render
-      // TODO: Replace with your actual Render backend URL after deployment
-      return 'https://suryanshtify-backend.onrender.com';
+      // Mobile: use ngrok or localhost
+      // For Android emulator, use 10.0.2.2 instead of localhost
+      return 'http://10.0.2.2:8000';
     }
   }
   

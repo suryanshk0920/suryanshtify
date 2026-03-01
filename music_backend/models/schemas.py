@@ -29,12 +29,10 @@ class SongList(BaseModel):
 
 # Listening Schemas
 class ListenStart(BaseModel):
-    user_id: str
     song_id: str
     started_at: datetime = Field(default_factory=datetime.utcnow)
 
 class ListenComplete(BaseModel):
-    user_id: str
     song_id: str
     listened_seconds: int
     completed: bool

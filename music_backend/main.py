@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routes import songs, listening, recommendations, streaming
+from routes import songs, listening, recommendations, streaming, auth, playlists, admin, analytics
 from config import CORS_ORIGINS
 from logger import logger
 from scheduler import start_scheduler, stop_scheduler
@@ -11,8 +11,8 @@ os.makedirs("logs", exist_ok=True)
 
 app = FastAPI(
     title="Personal Music Streaming API",
-    description="REST API for music streaming with hybrid AI recommendations",
-    version="2.0.0"
+    description="REST API for music streaming with hybrid AI recommendations and authentication",
+    version="3.0.0"
 )
 
 # CORS Configuration
@@ -25,6 +25,10 @@ app.add_middleware(
 )
 
 # Include routers
+app.include_router(auth.router)
+app.include_router(admin.router)
+app.include_router(analytics.router)
+app.include_router(playlists.router)
 app.include_router(songs.router)
 app.include_router(listening.router)
 app.include_router(recommendations.router)
@@ -46,10 +50,10 @@ async def shutdown_event():
 async def root():
     """Health check endpoint"""
     return {
-        "message": "Personal Music Streaming API v2.0",
+        "message": "Personal Music Streaming API v3.0",
         "status": "running",
-        "version": "2.0.0",
-        "features": ["hybrid_recommendations", "audio_embeddings", "caching"]
+        "version": "3.0.0",
+        "features": ["authentication", "hybrid_recommendations", "audio_embeddings", "caching"]
     }
 
 @app.get("/health")

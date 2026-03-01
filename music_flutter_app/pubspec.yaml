@@ -1,7 +1,7 @@
 name: music_flutter_app
 description: High-performance music streaming app with hybrid AI recommendations
 publish_to: 'none'
-version: 2.0.0+1
+version: 3.0.0+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -10,9 +10,15 @@ dependencies:
   flutter:
     sdk: flutter
   
+  # Supabase
+  supabase_flutter: ^2.3.4
+  
   # HTTP & API
   http: ^1.2.0
   dio: ^5.4.0
+  
+  # File Picker
+  file_picker: ^6.1.1
   
   # State Management & Caching
   provider: ^6.1.1

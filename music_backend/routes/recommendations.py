@@ -1,8 +1,10 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Depends
+from fastapi.security import HTTPAuthorizationCredentials
 from models.schemas import RecommendationList
 from services.supabase_service import SupabaseService
 from services.hybrid_recommendation_engine import HybridRecommendationEngine
 from services.cache_service import CacheService
+from middleware.auth_middleware import security, get_optional_user
 from logger import logger
 
 router = APIRouter(prefix="/recommendations", tags=["recommendations"])
@@ -10,14 +12,14 @@ supabase = SupabaseService()
 recommendation_engine = HybridRecommendationEngine(supabase)
 cache_service = CacheService(supabase)
 
-@router.get("/{user_id}", response_model=RecommendationList)
+@router.get("", response_model=RecommendationList)
 async def get_recommendations(
-    user_id: str,
     limit: int = Query(20, ge=1, le=50, description="Number of recommendations"),
-    use_cache: bool = Query(True, description="Use cached recommendations if available")
+    use_cache: bool = Query(True, description="Use cached recommendations if available"),
+    credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     """
-    Get personalized hybrid recommendations
+    Get personalized hybrid recommendations for authenticated user
     
     Hybrid scoring:
     - Behavior score (50%): Based on listening patterns
@@ -25,9 +27,16 @@ async def get_recommendations(
     - Trending score (20%): Recent popularity
     
     Cached recommendations updated every 10 minutes
+    
+    Requires: Bearer token
     """
     try:
-        logger.info(f"GET /recommendations/{user_id} - limit={limit}, use_cache={use_cache}")
+        # Get authenticated user
+        from middleware.auth_middleware import get_current_user
+        user = await get_current_user(credentials)
+        user_id = user["id"]
+        
+        logger.info(f"GET /recommendations - user={user_id}, limit={limit}, use_cache={use_cache}")
         
         # Try cache first
         if use_cache:

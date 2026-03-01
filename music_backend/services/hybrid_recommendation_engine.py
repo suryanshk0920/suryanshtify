@@ -23,6 +23,8 @@ class HybridRecommendationEngine:
         """
         Generate hybrid recommendations (optimized for speed)
         Final Score = (Behavior × 0.5) + (Content Similarity × 0.3) + (Trending × 0.2)
+        
+        For new users with no history: Returns diverse, randomized selection
         """
         try:
             logger.info(f"Generating hybrid recommendations for user {user_id}")
@@ -30,6 +32,11 @@ class HybridRecommendationEngine:
             # Get user's listening history (limit to recent 50 for speed)
             history = self.supabase.get_user_listening_history(user_id, limit=50)
             recent_song_ids = list(set([h['song_id'] for h in history[:20]]))
+            
+            # Check if user is new (no or very little history)
+            if len(history) < 3:
+                logger.info(f"New user detected ({len(history)} plays), returning diverse recommendations")
+                return self._new_user_recommendations(limit)
             
             # Get all songs with embeddings (limit to 100 for speed)
             all_songs_response = self.supabase.get_songs(page=1, page_size=100)
@@ -206,20 +213,72 @@ class HybridRecommendationEngine:
         else:
             return "Discover something new"
     
-    def _fallback_recommendations(self, limit: int) -> List[Dict]:
-        """Fallback to popular songs for new users"""
+    def _new_user_recommendations(self, limit: int) -> List[Dict]:
+        """
+        Recommendations for new users with no listening history
+        Returns a diverse, randomized selection from different artists
+        """
         try:
-            response = self.supabase.get_songs(page=1, page_size=limit)
+            import random
+            
+            # Get more songs to ensure diversity
+            response = self.supabase.get_songs(page=1, page_size=100)
+            all_songs = response['songs']
+            
+            if not all_songs:
+                return []
+            
+            # Group songs by artist for diversity
+            by_artist = {}
+            for song in all_songs:
+                artist = song.get('artist', 'Unknown')
+                if artist not in by_artist:
+                    by_artist[artist] = []
+                by_artist[artist].append(song)
+            
+            # Pick 1-2 songs from each artist randomly
+            diverse_songs = []
+            artists = list(by_artist.keys())
+            random.shuffle(artists)
+            
+            for artist in artists:
+                songs = by_artist[artist]
+                random.shuffle(songs)
+                # Take 1-2 songs per artist
+                diverse_songs.extend(songs[:min(2, len(songs))])
+                if len(diverse_songs) >= limit:
+                    break
+            
+            # Shuffle final selection
+            random.shuffle(diverse_songs)
+            
+            return [
+                {
+                    'song': song,
+                    'score': 0.5 + random.random() * 0.3,  # Random score 0.5-0.8
+                    'reason': 'Discover new music'
+                }
+                for song in diverse_songs[:limit]
+            ]
+        except Exception as e:
+            logger.error(f"Error generating new user recommendations: {e}")
+            return self._fallback_recommendations(limit)
+    
+    def _fallback_recommendations(self, limit: int) -> List[Dict]:
+        """Fallback to randomized songs"""
+        try:
+            import random
+            response = self.supabase.get_songs(page=1, page_size=limit * 2)
+            songs = response['songs']
+            random.shuffle(songs)
+            
             return [
                 {
                     'song': song,
                     'score': 0.5,
-                    'behavior_score': 0.0,
-                    'content_score': 0.0,
-                    'trending_score': 0.5,
-                    'reason': 'Popular on the platform'
+                    'reason': 'Explore the library'
                 }
-                for song in response['songs']
+                for song in songs[:limit]
             ]
         except:
             return []

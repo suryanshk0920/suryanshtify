@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/music_provider.dart';
 import '../providers/player_provider.dart';
+import '../providers/auth_provider.dart';
 import '../models/song.dart';
+import '../services/api_service.dart';
 import 'package:shimmer/shimmer.dart';
 
 class SongList extends StatefulWidget {
@@ -118,12 +120,62 @@ class SongTile extends StatelessWidget {
     required this.onTap,
   });
 
+  Future<void> _showDeleteDialog(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Song'),
+        content: Text('Are you sure you want to delete "${song.title}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      try {
+        final apiService = ApiService();
+        await apiService.deleteSong(song.id);
+        
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Song deleted successfully'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          
+          // Refresh the list
+          context.read<MusicProvider>().loadSongs(refresh: true);
+        }
+      } catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Failed to delete: ${e.toString()}'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Consumer<PlayerProvider>(
-      builder: (context, player, child) {
+    return Consumer2<PlayerProvider, AuthProvider>(
+      builder: (context, player, auth, child) {
         final isCurrentSong = player.currentSong?.id == song.id;
         final isLoading = isCurrentSong && player.playerState == PlayerLoadingState.loading;
+        final isAdmin = auth.currentUser?.isAdmin ?? false;
 
         return ListTile(
           leading: Stack(
@@ -183,6 +235,7 @@ class SongTile extends StatelessWidget {
                       : onTap,
                 ),
           onTap: onTap,
+          onLongPress: isAdmin ? () => _showDeleteDialog(context) : null,
         );
       },
     );
