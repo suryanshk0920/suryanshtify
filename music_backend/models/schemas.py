@@ -14,6 +14,7 @@ class Song(SongBase):
     file_url: str
     file_hash: str
     created_at: datetime
+    album_art: Optional[str] = None
     
     class Config:
         from_attributes = True

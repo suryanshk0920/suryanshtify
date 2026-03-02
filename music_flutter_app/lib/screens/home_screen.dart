@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../config/app_config.dart';
 import '../providers/music_provider.dart';
 import '../providers/player_provider.dart';
 import '../providers/auth_provider.dart';
@@ -36,7 +37,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Suryanshtify'),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Suryanshtify'),
+            if (!AppConfig.isProduction)
+              Text(
+                AppConfig.environmentName,
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: Colors.orange,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+          ],
+        ),
         elevation: 0,
         actions: [
           IconButton(

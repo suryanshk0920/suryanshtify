@@ -10,6 +10,7 @@ class Song extends Equatable {
   final String fileHash;
   final DateTime createdAt;
   final String? streamingUrl;
+  final String? albumArt; // Album art URL
 
   const Song({
     required this.id,
@@ -21,6 +22,7 @@ class Song extends Equatable {
     required this.fileHash,
     required this.createdAt,
     this.streamingUrl,
+    this.albumArt,
   });
 
   factory Song.fromJson(Map<String, dynamic> json) {
@@ -34,6 +36,7 @@ class Song extends Equatable {
       fileHash: json['file_hash'],
       createdAt: DateTime.parse(json['created_at']),
       streamingUrl: json['streaming_url'],
+      albumArt: json['album_art'],
     );
   }
 
@@ -41,6 +44,20 @@ class Song extends Equatable {
     final minutes = duration ~/ 60;
     final seconds = duration % 60;
     return '$minutes:${seconds.toString().padLeft(2, '0')}';
+  }
+  
+  // Get album art with fallback
+  String getAlbumArtUrl() {
+    if (albumArt != null && albumArt!.isNotEmpty) {
+      return albumArt!;
+    }
+    // Default: Use a placeholder based on artist name
+    // For "Sury" recordings, use a specific default
+    if (artist.toLowerCase().contains('sury')) {
+      return 'https://ui-avatars.com/api/?name=Sury&size=512&background=6366f1&color=fff&bold=true';
+    }
+    // For others, use generic music icon
+    return 'https://ui-avatars.com/api/?name=${Uri.encodeComponent(artist)}&size=512&background=random&bold=true';
   }
 
   @override

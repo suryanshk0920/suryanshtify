@@ -181,25 +181,74 @@ class SongTile extends StatelessWidget {
           leading: Stack(
             alignment: Alignment.center,
             children: [
-              CircleAvatar(
-                backgroundColor: isCurrentSong 
-                    ? Theme.of(context).colorScheme.primary 
-                    : null,
-                child: isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: song.albumArt != null && song.albumArt!.isNotEmpty
+                      ? Image.network(
+                          song.albumArt!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Theme.of(context).colorScheme.surfaceVariant,
+                              child: Icon(
+                                Icons.music_note,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
+                            );
+                          },
+                        )
+                      : Container(
+                          color: Theme.of(context).colorScheme.surfaceVariant,
+                          child: Icon(
+                            Icons.music_note,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                      )
-                    : Icon(
-                        isCurrentSong && player.isPlaying
-                            ? Icons.graphic_eq
-                            : Icons.music_note,
-                      ),
+                ),
               ),
+              if (isCurrentSong && player.isPlaying)
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.graphic_eq,
+                    color: Colors.white,
+                  ),
+                ),
+              if (isLoading)
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
             ],
           ),
           title: Text(
