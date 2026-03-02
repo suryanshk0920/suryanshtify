@@ -14,7 +14,7 @@ class AppConfig {
   static const String _ngrokUrl = 'https://your-ngrok-url.ngrok-free.app';
   
   // Toggle between production and development
-  static const bool _useProduction = false; // Set to false for local development
+  static const bool _useProduction = true; // Set to false for local development
   static const bool _useNgrok = false; // Set to true for real device testing with ngrok
   
   static String get apiBaseUrl {
