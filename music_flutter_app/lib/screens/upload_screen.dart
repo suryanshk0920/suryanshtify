@@ -34,11 +34,13 @@ class _UploadScreenState extends State<UploadScreen> {
   Future<void> _pickFile() async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
-        type: FileType.audio,
+        type: FileType.custom,
+        allowedExtensions: ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg'],
         allowMultiple: false,
+        withData: true, // Important for web
       );
 
-      if (result != null) {
+      if (result != null && result.files.isNotEmpty) {
         setState(() {
           _selectedFile = result.files.first;
           _error = null;
@@ -46,7 +48,7 @@ class _UploadScreenState extends State<UploadScreen> {
       }
     } catch (e) {
       setState(() {
-        _error = 'Failed to pick file: $e';
+        _error = 'Failed to pick file: ${e.toString()}';
       });
     }
   }
