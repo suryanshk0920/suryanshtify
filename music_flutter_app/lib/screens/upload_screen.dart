@@ -75,6 +75,25 @@ class _UploadScreenState extends State<UploadScreen> {
         throw Exception('Not authenticated');
       }
 
+      // Prepare file data
+      MultipartFile multipartFile;
+      
+      if (_selectedFile!.bytes != null) {
+        // Web: use bytes
+        multipartFile = MultipartFile.fromBytes(
+          _selectedFile!.bytes!,
+          filename: _selectedFile!.name,
+        );
+      } else if (_selectedFile!.path != null) {
+        // Mobile: use file path
+        multipartFile = await MultipartFile.fromFile(
+          _selectedFile!.path!,
+          filename: _selectedFile!.name,
+        );
+      } else {
+        throw Exception('Could not read file data');
+      }
+
       // Use Dio for progress tracking
       final dio = Dio();
       final formData = FormData.fromMap({
@@ -83,10 +102,7 @@ class _UploadScreenState extends State<UploadScreen> {
         if (_albumController.text.isNotEmpty)
           'album': _albumController.text.trim(),
         'is_my_recording': _isMyRecording.toString(),
-        'file': MultipartFile.fromBytes(
-          _selectedFile!.bytes!,
-          filename: _selectedFile!.name,
-        ),
+        'file': multipartFile,
       });
 
       final response = await dio.post(
@@ -96,6 +112,7 @@ class _UploadScreenState extends State<UploadScreen> {
           headers: {
             'Authorization': 'Bearer $token',
           },
+          validateStatus: (status) => status! < 500, // Don't throw on 4xx errors
         ),
         onSendProgress: (sent, total) {
           setState(() {
@@ -115,8 +132,29 @@ class _UploadScreenState extends State<UploadScreen> {
           Navigator.of(context).pop(true);
         }
       } else {
-        throw Exception(response.data['detail'] ?? 'Upload failed');
+        final errorMsg = response.data is Map 
+            ? (response.data['detail'] ?? 'Upload failed')
+            : 'Upload failed: ${response.statusCode}';
+        throw Exception(errorMsg);
       }
+    } on DioException catch (e) {
+      String errorMsg = 'Upload failed';
+      if (e.response != null) {
+        errorMsg = e.response!.data is Map
+            ? (e.response!.data['detail'] ?? 'Server error')
+            : 'Server error: ${e.response!.statusCode}';
+      } else if (e.type == DioExceptionType.connectionTimeout) {
+        errorMsg = 'Connection timeout - check your internet';
+      } else if (e.type == DioExceptionType.receiveTimeout) {
+        errorMsg = 'Upload timeout - file might be too large';
+      } else {
+        errorMsg = 'Network error: ${e.message}';
+      }
+      
+      setState(() {
+        _error = errorMsg;
+        _isUploading = false;
+      });
     } catch (e) {
       setState(() {
         _error = e.toString().replaceAll('Exception: ', '');
