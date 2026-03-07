@@ -6,6 +6,7 @@ import 'providers/auth_provider.dart';
 import 'providers/playlist_provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/auth/login_screen.dart';
+import 'screens/splash_screen.dart';
 import 'config/app_config.dart';
 
 void main() {
@@ -34,13 +35,40 @@ class MyApp extends StatelessWidget {
           ),
           useMaterial3: true,
         ),
-        home: const AuthWrapper(),
+        home: const AppInitializer(),
         routes: {
           '/home': (context) => const HomeScreen(),
           '/login': (context) => const LoginScreen(),
         },
       ),
     );
+  }
+}
+
+class AppInitializer extends StatefulWidget {
+  const AppInitializer({super.key});
+
+  @override
+  State<AppInitializer> createState() => _AppInitializerState();
+}
+
+class _AppInitializerState extends State<AppInitializer> {
+  bool _backendReady = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_backendReady && AppConfig.isProduction) {
+      // Show splash screen only in production (Render spins down)
+      return SplashScreen(
+        onReady: () {
+          setState(() {
+            _backendReady = true;
+          });
+        },
+      );
+    }
+
+    return const AuthWrapper();
   }
 }
 

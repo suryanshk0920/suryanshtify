@@ -115,3 +115,6 @@ Thumbs.db
 
 # Local Netlify folder
 .netlify
+
+# Supabase credentials
+supabase
